@@ -1,0 +1,42 @@
+---
+/**
+ * Tarjeta de producto reutilizable (TIENDA-19): etiqueta, foto, nombre, precio "desde"
+ * y enlace a su página. Se usa en el inicio y en el catálogo (TIENDA-22).
+ * Toda la tarjeta es un solo enlace (fácil de tocar en el móvil).
+ */
+import { Image } from 'astro:assets';
+import { money } from '@/lib/format';
+import { fromPrice, productUrl, type Celular } from '@/lib/products';
+
+interface Props {
+  product: Celular;
+  /** Nivel del título: h2 si la tarjeta está suelta, h3 dentro de una sección. */
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { product, headingLevel: Heading = 'h3' } = Astro.props;
+const { name, brand, tag, images } = product.data;
+const photo = images[0];
+---
+
+<a
+  href={productUrl(product)}
+  class="group w-full bg-card border-line hover:border-line-strong text-fg flex min-h-64 flex-col gap-2 rounded-3xl border p-7 no-underline transition-[border-color,transform] duration-200 hover:-translate-y-0.5"
+>
+  {tag && <span class="text-tag text-xs font-semibold tracking-[0.08em] uppercase">{tag}</span>}
+
+  {photo && (
+    <Image
+      src={photo}
+      alt=""
+      widths={[200, 300, 400]}
+      sizes="200px"
+      class="mx-auto my-3 h-44 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+    />
+  )}
+
+  <Heading class="text-fg-strong m-0 text-2xl font-bold tracking-tight">{name}</Heading>
+  <span class="text-fg-muted text-sm">{brand}</span>
+  <span class="text-fg-soft">Desde {money(fromPrice(product))}</span>
+  <span class="text-link mt-auto pt-2 font-medium">Ver ›</span>
+</a>

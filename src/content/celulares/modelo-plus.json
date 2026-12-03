@@ -1,0 +1,29 @@
+{
+  "name": "[Modelo] Plus",
+  "brand": "[Marca]",
+  "featured": false,
+  "available": true,
+  "description": "[Producto de ejemplo para ver el diseño. Reemplazar o borrar en TIENDA-38.]",
+  "highlights": ["[Pantalla]", "[Procesador]", "[Cámara]"],
+  "prices": [
+    {
+      "storage": "128 GB",
+      "price": 699
+    },
+    {
+      "storage": "256 GB",
+      "price": 799
+    }
+  ],
+  "colors": [
+    {
+      "name": "Rosa",
+      "hex": "#e8a7b8"
+    },
+    {
+      "name": "Negro",
+      "hex": "#1c1c1e"
+    }
+  ],
+  "images": ["./iphone-16.avif"]
+}

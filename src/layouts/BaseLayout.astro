@@ -1,0 +1,66 @@
+---
+/**
+ * Layout común a todas las páginas (TIENDA-14).
+ * - <head> compartido: codificación, viewport, favicon, título y descripción.
+ * - Tema claro/oscuro aplicado antes de pintar (sin destello).
+ * - Enlace "Saltar al contenido" para teclado y lectores de pantalla.
+ * Cada página debe tener un <main id="contenido">.
+ * Incluye el header (TIENDA-15) el menú lateral (TIENDA-16) y el footer (TIENDA-19).
+ */
+import '@fontsource-variable/inter';
+import '@/styles/global.css';
+import Header from '@/components/layout/Header.astro';
+import SideMenu from '@/components/layout/SideMenu.astro';
+import Footer from '@/components/layout/Footer.astro';
+import { SITE } from '@/config/site';
+import { DEFAULT_THEME, THEME_COLOR, THEME_KEY } from '@/lib/theme';
+
+interface Props {
+  /** Título de la página. Se completa como "Título — Nombre de la tienda". */
+  title?: string;
+  /** Descripción para Google (≈150 caracteres). */
+  description?: string;
+}
+
+const { title, description = SITE.description } = Astro.props;
+const fullTitle = title ? `${title} — ${SITE.name}` : SITE.name;
+---
+
+<!doctype html>
+<html lang={SITE.locale} data-theme={DEFAULT_THEME}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content={THEME_COLOR[DEFAULT_THEME]} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+
+    <!-- Aplica el tema guardado antes de pintar la página (evita el destello). -->
+    <script is:inline define:vars={{ key: THEME_KEY, colors: THEME_COLOR }}>
+      try {
+        const t = localStorage.getItem(key);
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.dataset.theme = t;
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colors[t]);
+        }
+      } catch {
+        // Sin acceso a localStorage (modo privado estricto): se usa el tema por defecto.
+      }
+    </script>
+  </head>
+  <body>
+    <a
+      href="#contenido"
+      class="bg-btn text-btn-fg sr-only z-50 rounded-full px-4 py-2 font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+    >
+      Saltar al contenido
+    </a>
+    <Header />
+    <SideMenu />
+    <slot />
+    <Footer />
+  </body>
+</html>

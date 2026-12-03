@@ -1,0 +1,79 @@
+---
+/**
+ * Hero "Novedad del día" (TIENDA-18).
+ * Muestra el producto destacado del catálogo: etiqueta, nombre, precio "desde",
+ * imagen sobre el fondo degradado y el botón "Compra ya".
+ * En el móvil todo entra en la primera pantalla.
+ */
+import { Picture } from 'astro:assets';
+import PhoneMock from '@/components/ui/PhoneMock.astro';
+import { money } from '@/lib/format';
+import { fromPrice, productUrl, type Celular } from '@/lib/products';
+
+interface Props {
+  product: Celular;
+}
+
+const { product } = Astro.props;
+const { name, tag, images, colors } = product.data;
+const url = productUrl(product);
+const photo = images[0];
+---
+
+<section
+  aria-labelledby="hero-titulo"
+  class="relative isolate flex min-h-svh flex-col items-center justify-center overflow-hidden px-5 pt-18 pb-10 text-center"
+>
+  <div aria-hidden="true" class="hero-bg animate-hero-drift motion-reduce:animate-none"></div>
+
+  <div class="flex flex-col items-center gap-3">
+    {tag && (
+      <span class="bg-accent text-accent-fg rounded-full px-3.5 py-1.5 text-xs font-bold tracking-[0.08em] uppercase">
+        {tag}
+      </span>
+    )}
+    <h1
+      id="hero-titulo"
+      class="text-fg-strong mt-1 text-[clamp(36px,6vw,64px)] leading-[1.05] font-bold tracking-tight"
+    >
+      {name}
+    </h1>
+    <p class="text-fg-soft text-[clamp(17px,2vw,22px)]">
+      La novedad del día. Desde {money(fromPrice(product))}.
+    </p>
+  </div>
+
+  <div class="relative mt-7 mb-7">
+    {photo ? (
+      <Picture
+        src={photo}
+        alt={name}
+        formats={['avif', 'webp']}
+        widths={[300, 460, 690]}
+        sizes="(max-width: 640px) 70vw, 460px"
+        loading="eager"
+        fetchpriority="high"
+        class="h-[clamp(260px,calc(100svh-400px),470px)] w-auto object-contain drop-shadow-2xl"
+      />
+    ) : (
+      <PhoneMock frame={colors[0]?.hex} />
+    )}
+    {tag && (
+      <span class="absolute top-7 -right-3 md:right-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold tracking-[0.06em] text-[#111] uppercase shadow-[0_6px_18px_rgb(0_0_0/0.35)]">
+        {tag}
+      </span>
+    )}
+  </div>
+
+  <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+    <a
+      href={url}
+      class="bg-btn text-btn-fg hover:bg-btn-hover inline-flex min-h-12 items-center justify-center rounded-full px-8 text-[17px] font-semibold no-underline transition-[background-color,transform] duration-200 hover:-translate-y-px"
+    >
+      Compra ya
+    </a>
+    <a href={url} class="px-1 py-3 text-[17px] font-medium no-underline hover:opacity-80">
+      Más información ›
+    </a>
+  </div>
+</section>

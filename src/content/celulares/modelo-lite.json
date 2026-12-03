@@ -1,0 +1,30 @@
+{
+  "name": "[Modelo] Lite",
+  "brand": "[Marca]",
+  "tag": "Oferta",
+  "featured": false,
+  "available": true,
+  "description": "[Producto de ejemplo para ver el diseño. Reemplazar o borrar en TIENDA-38.]",
+  "highlights": ["[Pantalla]", "[Procesador]", "[Cámara]"],
+  "prices": [
+    {
+      "storage": "64 GB",
+      "price": 349
+    },
+    {
+      "storage": "128 GB",
+      "price": 399
+    }
+  ],
+  "colors": [
+    {
+      "name": "Verde",
+      "hex": "#3f6f5a"
+    },
+    {
+      "name": "Negro",
+      "hex": "#1c1c1e"
+    }
+  ],
+  "images": ["./iphone-16.avif"]
+}

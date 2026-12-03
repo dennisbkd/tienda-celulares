@@ -1,0 +1,246 @@
+---
+/**
+ * Tarjeta de "Más novedades" que se voltea al tocarla.
+ * Variantes (el masonry las alterna en index.astro):
+ * - normal: una celda.
+ * - tall:   dos filas de alto.
+ * - wide:   dos columnas de ancho (tablet/escritorio); la foto ocupa todo el alto a la
+ *           izquierda y se ve completa, y el texto va a la derecha.
+ *           En el móvil se ve como una tarjeta normal.
+ * Frente: la foto llena la tarjeta y el texto va encima (con un degradado para leerlo).
+ * Reverso: precio "desde", características, almacenamientos y "Comprar".
+ *   Tocar en cualquier parte del reverso (salvo "Comprar") la regresa al frente.
+ * Accesible: Enter/Espacio voltea, Escape regresa, y la cara oculta queda inerte.
+ * Estilos del volteo: .flip* en global.css.
+ */
+import { Image } from 'astro:assets';
+import PhoneMock from '@/components/ui/PhoneMock.astro';
+import { money } from '@/lib/format';
+import { fromPrice, productUrl, type Celular, type FlipVariant } from '@/lib/products';
+
+interface Props {
+  product: Celular;
+  variant?: FlipVariant;
+}
+
+const { product, variant = 'normal' } = Astro.props;
+const { name, brand, tag, images, colors, highlights, prices } = product.data;
+const photo = images[0];
+const backId = `detalle-${product.id}`;
+const wide = variant === 'wide';
+---
+
+<article data-flip class="flip h-full">
+  <div class="flip-inner h-full">
+    <!-- ============ Frente ============ -->
+    <div
+      class:list={[
+        'flip-face flip-front bg-card border-line relative overflow-hidden rounded-3xl border',
+        variant === 'tall' ? 'min-h-104' : 'min-h-80',
+      ]}
+    >
+      <!-- Foto a tamaño completo.
+           Horizontal (solo tablet/escritorio): ocupa todo el alto a la izquierda y se ve completa.
+           En el móvil, la horizontal se ve como una tarjeta normal. -->
+      {photo ? (
+        <Image
+          src={photo}
+          alt=""
+          widths={[400, 600, 800]}
+          sizes="(min-width: 1024px) 380px, 90vw"
+          class:list={[
+            'absolute inset-0 h-full w-full scale-105 object-contain p-3 drop-shadow-2xl',
+            wide &&
+              'sm:inset-auto sm:top-0 sm:left-0 sm:h-full sm:w-auto sm:max-w-[45%] sm:scale-100 sm:p-0',
+          ]}
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          class:list={[
+            'absolute inset-0 flex items-center justify-center pb-16',
+            wide && 'sm:inset-y-6 sm:right-auto sm:left-8 sm:pb-0',
+          ]}
+        >
+          <PhoneMock frame={colors[0]?.hex} size={variant === 'normal' ? 'card' : 'card-tall'} />
+        </div>
+      )}
+
+      <!-- Texto encima de la foto -->
+      <div
+        class:list={[
+          'from-card via-card/80 absolute inset-x-0 bottom-0 z-10 flex flex-col items-center bg-linear-to-t to-transparent px-6 pt-20 pb-6 text-center',
+          wide &&
+            'sm:via-card/85 sm:inset-y-0 sm:right-0 sm:left-auto sm:w-[60%] sm:items-start sm:justify-center sm:bg-linear-to-l sm:p-8 sm:text-left',
+        ]}
+      >
+        <h3
+          class:list={[
+            'text-fg-strong m-0 text-2xl font-bold tracking-tight',
+            wide && 'sm:text-3xl',
+          ]}
+        >
+          {name}
+        </h3>
+        <span class="text-fg-muted mt-1 text-sm">{brand}</span>
+        {wide && (
+          <span class="text-fg-soft mt-3 hidden sm:inline">Desde {money(fromPrice(product))}</span>
+        )}
+        <span class="text-link mt-2 text-sm font-medium" aria-hidden="true">
+          Toca para ver detalles ↻
+        </span>
+      </div>
+
+      <!-- Etiqueta: por encima del degradado para que siempre se vea -->
+      {tag && (
+        <span class="bg-accent text-accent-fg pointer-events-none absolute top-5 left-5 z-30 rounded-full px-2.5 py-1 text-[11px] font-bold tracking-[0.08em] uppercase shadow-[0_4px_12px_rgb(0_0_0/0.25)]">
+          {tag}
+        </span>
+      )}
+
+      <!-- Botón que cubre toda la cara: se puede tocar en cualquier parte -->
+      <button
+        type="button"
+        data-flip-toggle
+        aria-expanded="false"
+        aria-controls={backId}
+        class="absolute inset-0 z-20 cursor-pointer rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-2"
+      >
+        <span class="sr-only">Ver precio y detalles de {name}</span>
+      </button>
+    </div>
+
+    <!-- ============ Reverso ============ -->
+    <div
+      id={backId}
+      inert
+      data-flip-backface
+      class:list={[
+        'flip-face flip-back bg-card border-line-strong flex cursor-pointer gap-4 rounded-3xl border p-6',
+        wide ? 'flex-col sm:flex-row sm:items-stretch sm:gap-8 sm:p-8' : 'flex-col',
+      ]}
+    >
+      <div class:list={['flex flex-col gap-4', wide && 'sm:flex-1']}>
+        <div>
+          <p class="text-fg-muted m-0 text-sm">{brand}</p>
+          <p class="text-fg-strong m-0 text-xl font-bold tracking-tight">{name}</p>
+          <p class="text-fg-soft m-0 mt-1">
+            Desde{' '}
+            <strong class="text-fg-strong text-2xl font-bold">{money(fromPrice(product))}</strong>
+          </p>
+        </div>
+
+        {highlights.length > 0 && (
+          <ul class="text-fg-soft m-0 flex list-none flex-col gap-1.5 p-0 text-sm">
+            {highlights.map((h) => (
+              <li class="flex items-start gap-2">
+                <svg
+                  class="text-link mt-0.5 shrink-0"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12l5 5 9-10" />
+                </svg>
+                {h}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div
+        class:list={[
+          'flex flex-col gap-4',
+          wide ? 'mt-auto sm:mt-0 sm:flex-1 sm:justify-end' : 'mt-auto',
+        ]}
+      >
+        <ul class="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Precios por almacenamiento">
+          {prices.map(({ storage, price }) => (
+            <li class="border-line text-fg-soft rounded-full border px-3 py-1 text-xs">
+              {storage} · <span class="text-fg-strong font-semibold">{money(price)}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div class="flex items-center gap-3">
+          <a
+            href={productUrl(product)}
+            data-flip-primary
+            class="bg-btn text-btn-fg hover:bg-btn-hover inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-5 font-semibold no-underline transition-colors"
+          >
+            Comprar
+          </a>
+          <button
+            type="button"
+            data-flip-back
+            aria-label={`Volver a la foto de ${name}`}
+            class="border-line-strong text-fg-strong hover:bg-hover flex size-11 cursor-pointer items-center justify-center rounded-full border transition-colors"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 12a9 9 0 1 0 3-6.7" />
+              <path d="M3 4v5h5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</article>
+
+<script>
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-flip]'));
+
+  const setFlipped = (card: HTMLElement, flipped: boolean, moveFocus = false) => {
+    const front = card.querySelector<HTMLElement>('.flip-front');
+    const back = card.querySelector<HTMLElement>('.flip-back');
+    const toggle = card.querySelector<HTMLButtonElement>('[data-flip-toggle]');
+    if (!front || !back || !toggle) return;
+
+    card.toggleAttribute('data-flipped', flipped);
+    toggle.setAttribute('aria-expanded', String(flipped));
+    front.inert = flipped;
+    back.inert = !flipped;
+
+    if (moveFocus) {
+      const target = flipped ? back.querySelector<HTMLElement>('[data-flip-primary]') : toggle;
+      target?.focus({ preventScroll: true });
+    }
+  };
+
+  cards.forEach((card) => {
+    // Frente → reverso (una sola tarjeta volteada a la vez).
+    card.querySelector('[data-flip-toggle]')?.addEventListener('click', () => {
+      cards.forEach(
+        (other) => other !== card && other.hasAttribute('data-flipped') && setFlipped(other, false),
+      );
+      setFlipped(card, true, true);
+    });
+
+    // Reverso → frente: tocar en cualquier parte, salvo el enlace "Comprar".
+    card.querySelector('[data-flip-backface]')?.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) return;
+      setFlipped(card, false, true);
+    });
+
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && card.hasAttribute('data-flipped')) setFlipped(card, false, true);
+    });
+  });
+</script>

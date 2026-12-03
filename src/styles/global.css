@@ -1,0 +1,382 @@
+@import 'tailwindcss';
+
+/*
+ * Modo oscuro controlado por el botón de tema (atributo data-theme en <html>),
+ * no por la preferencia del sistema. Uso: class="dark:..." cuando haga falta algo puntual.
+ */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ===== Tokens de tema (valores del prototipo) ===== */
+:root,
+[data-theme='dark'] {
+  --bg: #050608;
+  --fg: #f5f5f7;
+  --fg-strong: #ffffff;
+  --fg-soft: #d2d2d7;
+  --fg-muted: #a1a1aa;
+  --card: #121318;
+  --card-alt: #0b0c10;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.18);
+  --link: #5fd0e6;
+  --tag: #ff9a4d;
+  --glass: rgb(12 14 18 / 0.55);
+  --panel: rgb(18 20 26 / 0.92);
+  --cart-mobile: rgb(20 22 28 / 0.94);
+  --cart-desktop: rgb(16 18 24 / 0.42);
+  --handle: rgb(255 255 255 / 0.35);
+  --btn: #ffffff;
+  --btn-fg: #0a0a0a;
+  --btn-hover: #e8e8e8;
+  --hover: rgb(255 255 255 / 0.1);
+  --selected: #0f1d22;
+  --blob-opacity: 1;
+  /* Fondo del hero: base + 4 colores. Cámbialos aquí para otra paleta. */
+  --hero-base: #07080d;
+  --hero-1: #ff6a00; /* esquina inferior izquierda */
+  --hero-2: #c2410c; /* centro inferior */
+  --hero-3: #0ea5b7; /* esquina inferior derecha */
+  --hero-4: #123a66; /* brillo superior izquierdo */
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --bg: #f5f5f7;
+  --fg: #1d1d1f;
+  --fg-strong: #0b0b0d;
+  --fg-soft: #3c3c43;
+  --fg-muted: #6e6e73;
+  --card: #ffffff;
+  --card-alt: #eceef2;
+  --line: rgb(0 0 0 / 0.08);
+  --line-strong: rgb(0 0 0 / 0.16);
+  --link: #0a6f86;
+  --tag: #b4410c;
+  --glass: rgb(250 250 252 / 0.68);
+  --panel: rgb(250 250 252 / 0.94);
+  --cart-mobile: rgb(250 250 252 / 0.96);
+  --cart-desktop: rgb(255 255 255 / 0.5);
+  --handle: rgb(0 0 0 / 0.25);
+  --btn: #0b0b0d;
+  --btn-fg: #ffffff;
+  --btn-hover: #2a2a2e;
+  --hover: rgb(0 0 0 / 0.06);
+  --selected: #e6f4f7;
+  --blob-opacity: 0.6;
+  --hero-base: #f5f5f7;
+  --hero-1: #ff8a3d;
+  --hero-2: #f4a261;
+  --hero-3: #5fc6d6;
+  --hero-4: #b9d6ee;
+  color-scheme: light;
+}
+
+/*
+ * Los tokens como utilidades de Tailwind: bg-bg, text-fg, text-fg-muted,
+ * bg-card, border-line, text-link, bg-accent, bg-btn, text-btn-fg, etc.
+ * "inline" hace que cada clase lea la variable, así cambian solas con el tema.
+ */
+@theme inline {
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-fg-strong: var(--fg-strong);
+  --color-fg-soft: var(--fg-soft);
+  --color-fg-muted: var(--fg-muted);
+  --color-card: var(--card);
+  --color-card-alt: var(--card-alt);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-link: var(--link);
+  --color-tag: var(--tag);
+  --color-glass: var(--glass);
+  --color-panel: var(--panel);
+  --color-cart-mobile: var(--cart-mobile);
+  --color-cart-desktop: var(--cart-desktop);
+  --color-handle: var(--handle);
+  --color-btn: var(--btn);
+  --color-btn-fg: var(--btn-fg);
+  --color-btn-hover: var(--btn-hover);
+  --color-hover: var(--hover);
+  --color-selected: var(--selected);
+}
+
+/* Colores fijos (iguales en ambos temas) y animaciones */
+@theme {
+  --color-accent: #ff7a1a;
+  --color-accent-fg: #111111;
+
+  --animate-drift: drift 18s ease-in-out infinite alternate;
+  --animate-hero-drift: hero-drift 20s ease-in-out infinite alternate;
+  @keyframes hero-drift {
+    from {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+      transform: translate3d(-4%, -3%, 0) scale(1.08);
+    }
+  }
+  @keyframes drift {
+    from {
+      transform: rotate(0deg) scale(1);
+    }
+    to {
+      transform: rotate(40deg) scale(1.12);
+    }
+  }
+}
+
+/* ===== Base ===== */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg font-sans text-fg antialiased transition-colors duration-300;
+  }
+  a {
+    @apply text-link;
+  }
+  button {
+    font: inherit;
+  }
+  /* Con el menú o el carrito abiertos, la página de fondo no se desplaza. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+/* ===== Fondo degradado del hero, ocupa toda la sección =====
+ * Tres capas que se mueven por separado para que los colores se mezclen como un fluido:
+ * - base: color de fondo + brillo superior izquierdo (se desplaza lento con animate-hero-drift)
+ * - ::before: naranja y rojizo (abajo a la izquierda), deriva hacia la derecha
+ * - ::after: turquesa (abajo a la derecha), deriva hacia la izquierda
+ * Colores en las variables --hero-* de cada tema. */
+@layer components {
+  .hero-bg {
+    position: absolute;
+    inset: -10%; /* más grande que la sección para que al moverse no se vean bordes */
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--blob-opacity);
+    background:
+      radial-gradient(70% 55% at 0% 0%, var(--hero-4) 0%, transparent 75%),
+      var(--hero-base);
+  }
+
+  .hero-bg::before,
+  .hero-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    filter: saturate(1.15);
+    will-change: transform;
+  }
+
+  .hero-bg::before {
+    background:
+      radial-gradient(
+        90% 85% at 5% 100%,
+        var(--hero-1) 0%,
+        color-mix(in srgb, var(--hero-1) 55%, transparent) 30%,
+        transparent 72%
+      ),
+      radial-gradient(80% 60% at 50% 85%, var(--hero-2) 0%, transparent 75%);
+    animation: hero-flow-a 14s ease-in-out infinite alternate;
+  }
+
+  .hero-bg::after {
+    background: radial-gradient(
+      85% 80% at 100% 95%,
+      var(--hero-3) 0%,
+      color-mix(in srgb, var(--hero-3) 50%, transparent) 30%,
+      transparent 72%
+    );
+    animation: hero-flow-b 18s ease-in-out infinite alternate;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-bg::before,
+    .hero-bg::after {
+      animation: none;
+    }
+  }
+}
+
+@keyframes hero-flow-a {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(9%, -5%, 0) scale(1.1) rotate(4deg);
+  }
+  100% {
+    transform: translate3d(-4%, -9%, 0) scale(1.05) rotate(-3deg);
+  }
+}
+
+@keyframes hero-flow-b {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-10%, -4%, 0) scale(1.12);
+  }
+  100% {
+    transform: translate3d(4%, -8%, 0) scale(1.04);
+  }
+}
+
+/* ===== Íconos del botón de tema (sol/luna) =====
+ * Reposo: se ve el ícono del tema actual; el otro queda arriba y transparente.
+ * Al cambiar (data-animate en el botón): el que sale sube desde el centro y se
+ * desvanece; el que entra sube desde abajo hasta el centro. */
+@layer components {
+  .theme-icon {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+  }
+
+  /* Estado en reposo */
+  [data-theme='dark'] .theme-icon--sun,
+  [data-theme='light'] .theme-icon--moon {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  [data-theme='dark'] .theme-icon--moon,
+  [data-theme='light'] .theme-icon--sun {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+
+  /* Animación al hacer clic: los dos íconos se deslizan juntos, como una rueda
+   * (misma duración y curva, sin retraso → un solo movimiento continuo). */
+  [data-theme='dark'] [data-animate] .theme-icon--sun,
+  [data-theme='light'] [data-animate] .theme-icon--moon {
+    animation: theme-icon-in 250ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  [data-theme='dark'] [data-animate] .theme-icon--moon,
+  [data-theme='light'] [data-animate] .theme-icon--sun {
+    animation: theme-icon-out 250ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+
+  /* Con "reducir movimiento" no hay desplazamiento: solo un fundido suave. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-theme] .theme-icon {
+      transform: none;
+    }
+    [data-theme='dark'] [data-animate] .theme-icon--sun,
+    [data-theme='light'] [data-animate] .theme-icon--moon {
+      animation: theme-icon-fade-in 250ms ease both;
+    }
+    [data-theme='dark'] [data-animate] .theme-icon--moon,
+    [data-theme='light'] [data-animate] .theme-icon--sun {
+      animation: theme-icon-fade-out 200ms ease both;
+    }
+  }
+}
+
+@keyframes theme-icon-in {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes theme-icon-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes theme-icon-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes theme-icon-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* ===== Cambio de tema suave en toda la página =====
+ * Durante el cambio (clase .theme-changing en <html>, ~0,25 s) todos los colores
+ * se funden en lugar de saltar. Fuera del cambio no hay transiciones extra. */
+.theme-changing,
+.theme-changing *,
+.theme-changing *::before,
+.theme-changing *::after {
+  transition:
+    background-color 250ms ease,
+    color 250ms ease,
+    border-color 250ms ease,
+    fill 250ms ease,
+    stroke 250ms ease,
+    opacity 250ms ease !important;
+}
+
+/* ===== Tarjeta que se voltea (Más novedades) =====
+ * Las dos caras ocupan la misma celda; el reverso está girado 180°.
+ * Al voltear ([data-flipped]) gira el contenedor completo. */
+@layer components {
+  .flip {
+    perspective: 1400px;
+  }
+  .flip-inner {
+    display: grid;
+    transform-style: preserve-3d;
+    transition: transform 550ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .flip-face {
+    grid-area: 1 / 1;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .flip-back {
+    transform: rotateY(180deg);
+  }
+  .flip[data-flipped] .flip-inner {
+    transform: rotateY(180deg);
+  }
+
+  /* Con "reducir movimiento": sin giro, solo fundido entre caras. */
+  @media (prefers-reduced-motion: reduce) {
+    .flip-inner,
+    .flip[data-flipped] .flip-inner {
+      transform: none;
+      transition: none;
+    }
+    .flip-face {
+      transition: opacity 200ms ease;
+    }
+    .flip-back {
+      transform: none;
+      opacity: 0;
+    }
+    .flip[data-flipped] .flip-front {
+      opacity: 0;
+    }
+    .flip[data-flipped] .flip-back {
+      opacity: 1;
+    }
+  }
+}

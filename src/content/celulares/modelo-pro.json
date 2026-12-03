@@ -1,0 +1,42 @@
+{
+  "name": "16 Pro",
+  "brand": "Apple",
+  "tag": "Nuevo",
+  "featured": false,
+  "available": true,
+  "description": "[Descripción del producto: qué lo hace especial, para quién es y por qué comprarlo aquí.]",
+  "highlights": ["[Pantalla]", "[Procesador]", "[Cámara]"],
+  "prices": [
+    {
+      "storage": "128 GB",
+      "price": 999
+    },
+    {
+      "storage": "256 GB",
+      "price": 1099
+    },
+    {
+      "storage": "512 GB",
+      "price": 1299
+    }
+  ],
+  "colors": [
+    {
+      "name": "Grafito",
+      "hex": "#2f3238"
+    },
+    {
+      "name": "Plata",
+      "hex": "#d4d6db"
+    },
+    {
+      "name": "Naranja",
+      "hex": "#e8661c"
+    },
+    {
+      "name": "Azul",
+      "hex": "#1f5f86"
+    }
+  ],
+  "images": ["./iphone-16.avif"]
+}

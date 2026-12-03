@@ -1,0 +1,89 @@
+---
+/**
+ * Menú lateral (TIENDA-16), hecho con <dialog> nativo:
+ * - Se abre desde la izquierda cuando el header dispara "menu:open".
+ * - Se cierra con la X, tocando fuera o con Escape.
+ * - Mientras está abierto, el foco queda dentro y el resto de la página
+ *   queda oculto para lectores de pantalla (lo hace el navegador).
+ */
+import { NAV, SITE } from '@/config/site';
+
+const current = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<dialog
+  id="menu-lateral"
+  aria-label="Menú"
+  data-side-menu
+  class="bg-panel text-fg open:backdrop:bg-black/45 starting:open:backdrop:bg-black/0 m-0 h-dvh max-h-none w-75 max-w-[85%] -translate-x-full border-0 p-0 backdrop-blur-xl transition-[translate,overlay,display] transition-discrete duration-350 ease-[cubic-bezier(.2,.8,.2,1)] backdrop:bg-black/0 backdrop:transition-[background-color,overlay,display] backdrop:transition-discrete backdrop:duration-300 open:translate-x-0 starting:open:-translate-x-full"
+>
+  <div class="flex h-full flex-col px-5 py-4">
+    <div class="mb-6 flex items-center justify-between">
+      <span class="text-fg-strong text-[17px] font-bold">{SITE.name}</span>
+      <button
+        type="button"
+        class="text-fg-strong hover:bg-hover flex size-11 cursor-pointer items-center justify-center rounded-full"
+        aria-label="Cerrar menú"
+        data-menu-close
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </button>
+    </div>
+
+    <nav aria-label="Principal">
+      <ul class="m-0 list-none p-0">
+        {NAV.map(({ label, href }) => (
+          <li>
+            <a
+              href={href}
+              aria-current={href === current ? 'page' : undefined}
+              class="text-fg hover:text-link aria-[current=page]:text-link block py-3 text-[22px] font-semibold no-underline transition-colors"
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</dialog>
+
+<script>
+  const menu = document.querySelector<HTMLDialogElement>('[data-side-menu]');
+  const opener = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+
+  if (menu) {
+    const open = () => {
+      if (menu.open) return;
+      menu.showModal();
+      opener?.setAttribute('aria-expanded', 'true');
+    };
+    const close = () => menu.close();
+
+    document.addEventListener('menu:open', open);
+    document.addEventListener('cart:open', close); // nunca dos paneles a la vez
+    menu.querySelector('[data-menu-close]')?.addEventListener('click', close);
+
+    // Tocar fuera del panel (sobre el fondo oscurecido) cierra el menú.
+    menu.addEventListener('click', (e) => {
+      if (e.target === menu) close();
+    });
+
+    // Un enlace a la misma página (#ancla) también lo cierra.
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+
+    // Escape lo maneja el navegador; aquí solo actualizamos el botón.
+    menu.addEventListener('close', () => opener?.setAttribute('aria-expanded', 'false'));
+  }
+</script>

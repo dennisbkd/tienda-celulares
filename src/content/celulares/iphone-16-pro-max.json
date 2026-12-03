@@ -1,0 +1,47 @@
+{
+  "name": "iPhone 16 Pro Max",
+  "brand": "Apple",
+  "tag": "Nuevo",
+  "featured": true,
+  "available": true,
+  "description": "Pantalla de 6,9 pulgadas, chip A18 Pro, diseño de titanio y Control de Cámara. [Completar con la descripción propia de la tienda.]",
+  "highlights": [
+    "Pantalla de 6,9 pulgadas",
+    "Chip A18 Pro",
+    "Cámara Fusion de 48 MP",
+    "Teleobjetivo 5x"
+  ],
+  "prices": [
+    {
+      "storage": "256 GB",
+      "price": 1199
+    },
+    {
+      "storage": "512 GB",
+      "price": 1399
+    },
+    {
+      "storage": "1 TB",
+      "price": 1599
+    }
+  ],
+  "colors": [
+    {
+      "name": "Titanio negro",
+      "hex": "#3c3c3d"
+    },
+    {
+      "name": "Titanio natural",
+      "hex": "#c2bcb2"
+    },
+    {
+      "name": "Titanio blanco",
+      "hex": "#f2f1ed"
+    },
+    {
+      "name": "Titanio desierto",
+      "hex": "#bfa48f"
+    }
+  ],
+  "images": ["./iphone-16.avif"]
+}

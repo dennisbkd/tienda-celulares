@@ -1,0 +1,50 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/sections/Hero.astro';
+import ProductFlipCard from '@/components/ui/ProductFlipCard.astro';
+import { getCollection } from 'astro:content';
+import { getFeatured, type FlipVariant } from '@/lib/products';
+
+const featured = await getFeatured();
+// "Más novedades": el resto de productos disponibles (sin repetir el del hero).
+const others = (await getCollection('celulares', (p) => p.data.available)).filter(
+  (p) => p.id !== featured?.id,
+);
+---
+
+<BaseLayout>
+  <main id="contenido">
+    {featured && <Hero product={featured} />}
+
+    {others.length > 0 && (
+      <section aria-labelledby="novedades-titulo" class="mx-auto max-w-300 px-5 pt-18 pb-12">
+        <h2
+          id="novedades-titulo"
+          class="text-fg-strong mb-7 text-[clamp(26px,3.4vw,40px)] font-bold tracking-tight"
+        >
+          Más novedades
+        </h2>
+        {/*
+            Masonry (tablet y escritorio), patrón cada 4 tarjetas:
+            1ª alta (2 filas) · 2ª y 3ª normales · 4ª horizontal (2 columnas, junto a la alta).
+            En el móvil: una columna.
+          */}
+        <ul class="m-0 grid list-none grid-flow-row-dense gap-5 p-0 sm:auto-rows-[minmax(320px,auto)] sm:grid-cols-2 lg:grid-cols-3">
+          {others.map((product, i) => {
+            const variant: FlipVariant = ['tall', 'normal', 'normal', 'wide'][i % 4] as FlipVariant;
+            return (
+              <li
+                class:list={[
+                  variant === 'tall' && 'sm:row-span-2',
+                  variant === 'wide' && 'sm:col-span-2',
+                ]}
+              >
+                <ProductFlipCard product={product} variant={variant} />
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    )}
+  </main>
+</BaseLayout>

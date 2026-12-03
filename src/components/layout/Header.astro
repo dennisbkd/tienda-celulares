@@ -1,0 +1,93 @@
+---
+/**
+ * Header fijo (TIENDA-15).
+ * - En reposo es transparente: el nombre y los íconos contrastan con el fondo del hero.
+ * - Al desplazarse más de 12 px aparece el fondo de vidrio con blur (móvil y escritorio).
+ * - Menú (izq.), nombre de la tienda (centro exacto), tema + carrito (der.).
+ * El menú lateral (TIENDA-16) y el carrito (TIENDA-24) escuchan los eventos
+ * "menu:open" y "cart:open" que disparan estos botones.
+ */
+import ThemeToggle from '@/components/ui/ThemeToggle.astro';
+import { SITE } from '@/config/site';
+
+const iconButton =
+  'text-fg-strong hover:bg-hover relative flex size-11 cursor-pointer items-center justify-center rounded-full transition-colors';
+---
+
+<header
+  data-header
+  class="data-scrolled:border-line data-scrolled:bg-glass fixed inset-x-0 top-0 z-20 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-300 data-scrolled:backdrop-blur-[20px] data-scrolled:backdrop-saturate-180"
+>
+  <div class="mx-auto grid h-15 max-w-300 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-3">
+    <button
+      type="button"
+      class:list={[iconButton, 'justify-self-start']}
+      aria-label="Abrir menú"
+      aria-controls="menu-lateral"
+      aria-expanded="false"
+      data-menu-open
+    >
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M4 7h16M4 12h16M4 17h10"></path>
+      </svg>
+    </button>
+
+    <a href="/" class="text-fg-strong text-[19px] font-bold tracking-tight no-underline">
+      {SITE.name}
+    </a>
+
+    <div class="flex items-center gap-1 justify-self-end">
+      <ThemeToggle />
+      <button type="button" class={iconButton} aria-label="Abrir carrito" data-cart-open>
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6 7h12l-1 13H7L6 7Z"></path>
+          <path d="M9 7a3 3 0 0 1 6 0"></path>
+        </svg>
+        <!-- Contador: lo llena el carrito (TIENDA-24). Oculto mientras esté en 0. -->
+        <span
+          data-cart-count
+          hidden
+          class="bg-accent text-accent-fg absolute top-1.5 right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-[11px] font-bold"
+        >
+          0
+        </span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+
+  // Fondo con blur solo cuando la página se desplazó.
+  const update = () => header?.toggleAttribute('data-scrolled', window.scrollY > 12);
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+
+  // Los paneles (menú y carrito) se conectan escuchando estos eventos.
+  document
+    .querySelector('[data-menu-open]')
+    ?.addEventListener('click', () => document.dispatchEvent(new CustomEvent('menu:open')));
+  document
+    .querySelector('[data-cart-open]')
+    ?.addEventListener('click', () => document.dispatchEvent(new CustomEvent('cart:open')));
+</script>

@@ -1,0 +1,108 @@
+---
+/**
+ * Footer de todas las páginas (TIENDA-19): marca, navegación, ayuda, contacto y redes.
+ * Los datos vienen de src/config/site.ts; lo que esté vacío no se muestra.
+ */
+import { FOOTER_LINKS, NAV, SITE } from '@/config/site';
+
+const year = new Date().getFullYear();
+const whatsappUrl = SITE.whatsapp ? `https://wa.me/${SITE.whatsapp}` : '';
+const socials = [
+  { name: 'Instagram', url: SITE.social.instagram },
+  { name: 'Facebook', url: SITE.social.facebook },
+  { name: 'TikTok', url: SITE.social.tiktok },
+].filter((s) => s.url);
+
+const titleClass = 'text-fg-strong mb-3 text-sm font-semibold';
+const linkClass = 'text-fg-soft hover:text-link text-sm no-underline transition-colors';
+---
+
+<footer class="border-line mt-12 border-t">
+  <div class="mx-auto grid max-w-300 gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4">
+    <div>
+      <a href="/" class="text-fg-strong text-lg font-bold tracking-tight no-underline">
+        {SITE.name}
+      </a>
+      <p class="text-fg-muted mt-3 text-sm leading-relaxed">{SITE.description}</p>
+    </div>
+
+    <nav aria-label="Tienda">
+      <h2 class={titleClass}>Tienda</h2>
+      <ul class="m-0 flex list-none flex-col gap-2 p-0">
+        {NAV.map(({ label, href }) => (
+          <li>
+            <a href={href} class={linkClass}>
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <nav aria-label="Ayuda">
+      <h2 class={titleClass}>Ayuda</h2>
+      <ul class="m-0 flex list-none flex-col gap-2 p-0">
+        {FOOTER_LINKS.ayuda.map(({ label, href }) => (
+          <li>
+            <a href={href} class={linkClass}>
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div>
+      <h2 class={titleClass}>Contacto</h2>
+      <ul class="text-fg-soft m-0 flex list-none flex-col gap-2 p-0 text-sm">
+        {whatsappUrl && (
+          <li>
+            <a href={whatsappUrl} class={linkClass} rel="noopener" target="_blank">
+              WhatsApp
+            </a>
+          </li>
+        )}
+        {SITE.email && (
+          <li>
+            <a href={`mailto:${SITE.email}`} class={linkClass}>
+              {SITE.email}
+            </a>
+          </li>
+        )}
+        {SITE.address && <li>{SITE.address}</li>}
+        {SITE.hours && <li>{SITE.hours}</li>}
+        {!whatsappUrl && !SITE.email && (
+          <li class="text-fg-muted">[Datos de contacto: completar en site.ts]</li>
+        )}
+      </ul>
+      {socials.length > 0 && (
+        <ul class="m-0 mt-4 flex list-none gap-4 p-0">
+          {socials.map((s) => (
+            <li>
+              <a href={s.url} class={linkClass} rel="noopener" target="_blank">
+                {s.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </div>
+
+  <div class="border-line border-t">
+    <div class="text-fg-muted mx-auto flex max-w-300 flex-wrap items-center justify-between gap-3 px-5 py-6 text-xs">
+      <span>
+        © {year} {SITE.name}. Todos los derechos reservados.
+      </span>
+      <ul class="m-0 flex list-none gap-4 p-0">
+        {FOOTER_LINKS.legal.map(({ label, href }) => (
+          <li>
+            <a href={href} class="text-fg-muted hover:text-link no-underline">
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</footer>
