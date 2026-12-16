@@ -8,6 +8,7 @@
  * "menu:open" y "cart:open" que disparan estos botones.
  */
 import ThemeToggle from '@/components/ui/ThemeToggle.astro';
+import Logo from '@/components/ui/Logo.astro';
 import { SITE } from '@/config/site';
 
 const iconButton =
@@ -41,8 +42,8 @@ const iconButton =
       </svg>
     </button>
 
-    <a href="/" class="text-fg-strong text-[19px] font-bold tracking-tight no-underline">
-      {SITE.name}
+    <a href="/" aria-label={`${SITE.name}, ir al inicio`} class="text-fg-strong no-underline">
+      <Logo variant="compact" size={26} />
     </a>
 
     <div class="flex items-center gap-1 justify-self-end">

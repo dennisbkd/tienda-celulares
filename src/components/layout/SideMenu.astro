@@ -6,7 +6,8 @@
  * - Mientras está abierto, el foco queda dentro y el resto de la página
  *   queda oculto para lectores de pantalla (lo hace el navegador).
  */
-import { NAV, SITE } from '@/config/site';
+import Logo from '@/components/ui/Logo.astro';
+import { NAV } from '@/config/site';
 
 const current = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
@@ -19,7 +20,9 @@ const current = Astro.url.pathname.replace(/\/$/, '') || '/';
 >
   <div class="flex h-full flex-col px-5 py-4">
     <div class="mb-6 flex items-center justify-between">
-      <span class="text-fg-strong text-[17px] font-bold">{SITE.name}</span>
+      <span class="text-fg-strong">
+        <Logo variant="compact" size={24} />
+      </span>
       <button
         type="button"
         class="text-fg-strong hover:bg-hover flex size-11 cursor-pointer items-center justify-center rounded-full"

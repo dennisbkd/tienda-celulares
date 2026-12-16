@@ -3,6 +3,7 @@
  * Footer de todas las páginas (TIENDA-19): marca, navegación, ayuda, contacto y redes.
  * Los datos vienen de src/config/site.ts; lo que esté vacío no se muestra.
  */
+import Logo from '@/components/ui/Logo.astro';
 import { FOOTER_LINKS, NAV, SITE } from '@/config/site';
 
 const year = new Date().getFullYear();
@@ -20,8 +21,8 @@ const linkClass = 'text-fg-soft hover:text-link text-sm no-underline transition-
 <footer class="border-line mt-12 border-t">
   <div class="mx-auto grid max-w-300 gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4">
     <div>
-      <a href="/" class="text-fg-strong text-lg font-bold tracking-tight no-underline">
-        {SITE.name}
+      <a href="/" aria-label={`${SITE.name}, ir al inicio`} class="text-fg-strong no-underline">
+        <Logo variant="full" size={44} />
       </a>
       <p class="text-fg-muted mt-3 text-sm leading-relaxed">{SITE.description}</p>
     </div>

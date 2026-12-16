@@ -161,8 +161,7 @@
     pointer-events: none;
     opacity: var(--blob-opacity);
     background:
-      radial-gradient(70% 55% at 0% 0%, var(--hero-4) 0%, transparent 75%),
-      var(--hero-base);
+      radial-gradient(70% 55% at 0% 0%, var(--hero-4) 0%, transparent 75%), var(--hero-base);
   }
 
   .hero-bg::before,

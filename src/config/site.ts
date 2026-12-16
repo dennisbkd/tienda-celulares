@@ -3,7 +3,12 @@
  * Los valores entre corchetes se completan en TIENDA-37.
  */
 export const SITE = {
-  name: '[Tu tienda]',
+  /** Nombre completo (títulos, footer, Google). */
+  name: 'iPlace SCZ Store',
+  /** Nombre corto (header, menú). */
+  shortName: 'iPlace',
+  /** Línea bajo el nombre en el logo completo. */
+  tagline: 'SCZ Store',
   description: 'Celulares nuevos con envío y compra directa por WhatsApp.',
   locale: 'es',
   /** Número en formato internacional, sin "+", espacios ni guiones. Ej: 5917XXXXXXX */
