@@ -43,5 +43,12 @@
       "hex": "#bfa48f"
     }
   ],
-  "images": ["./iphone-16.avif"]
+  "specs": {
+    "display": "6,9 pulgadas Super Retina XDR",
+    "chip": "A18 Pro",
+    "mainCamera": "48 MP Fusion + teleobjetivo 5x"
+  },
+  "images": [
+    "./iphone-16.avif"
+  ]
 }

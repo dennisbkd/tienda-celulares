@@ -21,5 +21,18 @@ export function productUrl(product: Celular): string {
  */
 export async function getFeatured(): Promise<Celular | undefined> {
   const available = await getCollection('celulares', (p) => p.data.available);
-  return available.find((p) => p.data.featured) ?? available[0];
+  const featured = available.filter((p) => p.data.featured);
+  if (featured.length > 1) {
+    console.warn(
+      `[catálogo] Hay ${featured.length} productos con "featured": true ` +
+        `(${featured.map((p) => p.id).join(', ')}). Se usa el primero; deja solo uno.`,
+    );
+  }
+  return featured[0] ?? available[0];
+}
+
+/** Precio anterior más bajo (para mostrar la oferta tachada), si hay. */
+export function compareAtFrom(product: Celular): number | undefined {
+  const option = product.data.prices.find((p) => p.price === fromPrice(product));
+  return option?.compareAtPrice;
 }

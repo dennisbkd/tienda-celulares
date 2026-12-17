@@ -12,7 +12,8 @@ export const SITE = {
   description: 'Celulares nuevos con envío y compra directa por WhatsApp.',
   locale: 'es',
   /** Número en formato internacional, sin "+", espacios ni guiones. Ej: 5917XXXXXXX */
-  whatsapp: '',
+  // NÚMERO DE PRUEBA, no es real: WhatsApp dirá que no existe. Reemplazar por el de la tienda (TIENDA-37).
+  whatsapp: '59100000000',
   currency: '$',
   /** Datos de contacto del footer. Vacío = no se muestra. Se completan en TIENDA-37. */
   email: '',
