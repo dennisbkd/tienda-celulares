@@ -1,0 +1,34 @@
+{
+  "name": "[Prueba] Completo",
+  "brand": "[Marca]",
+  "tag": "Popular",
+  "featured": false,
+  "available": true,
+  "description": "[Producto de prueba para la página de producto: todas las especificaciones, cuatro almacenamientos, dos fotos para la galería y SEO propio. Borrar en TIENDA-38.]",
+  "highlights": ["[Pantalla]", "[Procesador]", "[Cámara]", "[Batería]"],
+  "prices": [
+    { "storage": "128 GB", "price": 899 },
+    { "storage": "256 GB", "price": 999 },
+    { "storage": "512 GB", "price": 1199 },
+    { "storage": "1 TB", "price": 1399 }
+  ],
+  "colors": [
+    { "name": "Grafito", "hex": "#2f3238" },
+    { "name": "Plata", "hex": "#d4d6db" }
+  ],
+  "specs": {
+    "display": "[6,7 pulgadas]",
+    "chip": "[Procesador]",
+    "ram": "[8 GB]",
+    "mainCamera": "[48 MP]",
+    "frontCamera": "[12 MP]",
+    "battery": "[Batería]",
+    "os": "[Sistema]",
+    "connectivity": "[5G, Wi-Fi, USB-C]",
+    "weight": "[Peso]",
+    "waterResistance": "[IP68]"
+  },
+  "images": ["./iphone-16.avif", "./iphone-16.avif"],
+  "seoTitle": "[Prueba] Completo: precio y especificaciones",
+  "seoDescription": "[Descripción propia para Google de hasta 160 caracteres.]"
+}

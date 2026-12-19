@@ -1,0 +1,80 @@
+---
+/**
+ * Galería de la página de producto (TIENDA-21).
+ * - Sin fotos: celular genérico con el color del primer color del producto.
+ * - Una foto: se muestra sola.
+ * - Varias fotos: se desliza con el dedo (scroll-snap) y debajo hay miniaturas
+ *   que llevan a cada foto. Funciona sin JavaScript.
+ * La primera foto carga con prioridad (es lo primero que se ve).
+ */
+import { Picture, Image } from 'astro:assets';
+import PhoneMock from '@/components/ui/PhoneMock.astro';
+import type { Celular } from '@/lib/products';
+
+interface Props {
+  product: Celular;
+}
+
+const { product } = Astro.props;
+const { name, images, colors } = product.data;
+const slideId = (i: number) => `foto-${i + 1}`;
+---
+
+<div class="flex flex-col gap-4">
+  {images.length === 0 ? (
+    <div class="bg-card border-line flex aspect-square items-center justify-center rounded-3xl border">
+      <PhoneMock frame={colors[0]?.hex} />
+    </div>
+  ) : (
+    <ul
+      aria-label={`Fotos de ${name}`}
+      class="bg-card border-line m-0 flex aspect-square list-none snap-x snap-mandatory overflow-x-auto scroll-smooth rounded-3xl border p-0 [scrollbar-width:none] motion-reduce:scroll-auto"
+    >
+      {images.map((image, i) => (
+        <li id={slideId(i)} class="flex w-full shrink-0 snap-center items-center justify-center p-6">
+          <Picture
+            src={image}
+            alt={images.length > 1 ? `${name}, foto ${i + 1} de ${images.length}` : name}
+            formats={['avif', 'webp']}
+            widths={[360, 540, 720, 1080]}
+            sizes="(min-width: 1024px) 560px, 92vw"
+            loading={i === 0 ? 'eager' : 'lazy'}
+            fetchpriority={i === 0 ? 'high' : 'auto'}
+            pictureAttributes={{ class: 'flex h-full w-full items-center justify-center' }}
+            class="max-h-full w-auto max-w-full object-contain drop-shadow-2xl"
+          />
+        </li>
+      ))}
+    </ul>
+  )}
+
+  {images.length > 1 && (
+    <ul class="m-0 flex list-none gap-3 overflow-x-auto p-0" aria-label="Elegir foto">
+      {images.map((image, i) => (
+        <li>
+          <a
+            href={`#${slideId(i)}`}
+            data-gallery-thumb
+            class="bg-card border-line hover:border-line-strong flex size-18 items-center justify-center rounded-2xl border p-2 transition-colors"
+          >
+            <Image src={image} alt="" widths={[72, 144]} sizes="72px" class="h-full w-auto object-contain" />
+            <span class="sr-only">Ver foto {i + 1}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+</div>
+
+<script>
+  // Las miniaturas desplazan la galería sin mover toda la página ni cambiar la URL.
+  document.querySelectorAll<HTMLAnchorElement>('[data-gallery-thumb]').forEach((thumb) => {
+    thumb.addEventListener('click', (e) => {
+      const target = document.querySelector<HTMLElement>(thumb.hash);
+      const track = target?.parentElement;
+      if (!target || !track) return;
+      e.preventDefault();
+      track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: 'smooth' });
+    });
+  });
+</script>

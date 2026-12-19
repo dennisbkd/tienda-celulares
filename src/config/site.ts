@@ -46,3 +46,26 @@ export const FOOTER_LINKS = {
   ],
   legal: [{ label: 'Política de privacidad', href: '/privacidad' }],
 } as const;
+
+/**
+ * Envío, retiro y garantía que se muestran en cada página de producto (TIENDA-21).
+ * Los textos entre corchetes se completan junto con las páginas de confianza (TIENDA-40).
+ * Texto vacío = ese bloque no se muestra.
+ */
+export const PURCHASE_INFO = {
+  shipping: {
+    title: 'Envío',
+    text: '[Zonas, costo y tiempo de entrega. Ej.: envío a todo el país en 24 a 72 horas.]',
+    href: '/envios',
+  },
+  pickup: {
+    title: 'Retiro en tienda',
+    text: '[Dirección y horario para retirar el pedido sin costo.]',
+    href: '/envios',
+  },
+  warranty: {
+    title: 'Garantía',
+    text: '[Tiempo de garantía y qué cubre. Ej.: 12 meses por defectos de fábrica.]',
+    href: '/garantia',
+  },
+} as const;

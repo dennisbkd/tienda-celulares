@@ -1,0 +1,143 @@
+---
+/**
+ * Página de cada celular (TIENDA-21): /celulares/<nombre-del-archivo>.
+ * Se genera una página por cada producto disponible al hacer build;
+ * un producto con "available": false no tiene página.
+ * Contiene: galería, precio por almacenamiento, color, cantidad y "Agregar al carrito"
+ * (isla React), descripción, envío, retiro, garantía y especificaciones.
+ */
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProductGallery from '@/components/product/ProductGallery.astro';
+import ProductPurchase from '@/components/islands/ProductPurchase';
+import { PURCHASE_INFO } from '@/config/site';
+import { specRows, type Celular } from '@/lib/products';
+
+export const getStaticPaths = (async () => {
+  const products = await getCollection('celulares', (p) => p.data.available);
+  return products.map((product) => ({ params: { slug: product.id }, props: { product } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  product: Celular;
+}
+
+const { product } = Astro.props;
+const { name, brand, tag, description, highlights, prices, colors, seoTitle, seoDescription } =
+  product.data;
+const specs = specRows(product);
+const info = Object.values(PURCHASE_INFO).filter((block) => block.text);
+
+/** Descripción para Google: la propia o la del producto recortada a 160 caracteres. */
+const metaDescription =
+  seoDescription ??
+  (description.length > 160 ? `${description.slice(0, 157).trimEnd()}…` : description);
+---
+
+<BaseLayout title={seoTitle ?? name} description={metaDescription}>
+  <main id="contenido" class="mx-auto max-w-300 px-5 pt-22 pb-16">
+    <nav aria-label="Ruta de navegación" class="text-fg-muted mb-6 text-sm">
+      <ol class="m-0 flex list-none flex-wrap items-center gap-2 p-0">
+        <li><a href="/" class="text-fg-muted hover:text-link no-underline">Inicio</a></li>
+        <li aria-hidden="true">›</li>
+        <li><a href="/celulares" class="text-fg-muted hover:text-link no-underline">Celulares</a></li>
+        <li aria-hidden="true">›</li>
+        <li aria-current="page" class="text-fg-soft">{name}</li>
+      </ol>
+    </nav>
+
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
+      <div class="lg:sticky lg:top-22 lg:self-start">
+        <ProductGallery product={product} />
+      </div>
+
+      <div class="flex flex-col gap-8">
+        <header class="flex flex-col gap-2">
+          {tag && (
+            <span class="bg-accent text-accent-fg self-start rounded-full px-3 py-1 text-xs font-bold tracking-[0.08em] uppercase">
+              {tag}
+            </span>
+          )}
+          <p class="text-fg-muted m-0 text-sm">{brand}</p>
+          <h1 class="text-fg-strong m-0 text-[clamp(30px,4.5vw,46px)] leading-[1.08] font-bold tracking-tight">
+            {name}
+          </h1>
+        </header>
+
+        <ProductPurchase
+          client:load
+          productId={product.id}
+          name={name}
+          prices={prices}
+          colors={colors}
+        />
+
+        {info.length > 0 && (
+          <ul class="bg-card border-line m-0 flex list-none flex-col divide-y divide-line rounded-3xl border p-0">
+            {info.map((block) => (
+              <li class="flex flex-col gap-1 px-6 py-4">
+                <span class="text-fg-strong font-semibold">{block.title}</span>
+                <span class="text-fg-soft text-sm">{block.text}</span>
+                <a href={block.href} class="text-sm font-medium no-underline hover:opacity-80">
+                  Ver condiciones ›
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+
+    <div class="mt-16 grid gap-12 lg:grid-cols-2 lg:gap-14">
+      <section aria-labelledby="descripcion-titulo">
+        <h2 id="descripcion-titulo" class="text-fg-strong mb-4 text-2xl font-bold tracking-tight">
+          Descripción
+        </h2>
+        <p class="text-fg-soft m-0 leading-relaxed">{description}</p>
+        {highlights.length > 0 && (
+          <ul class="text-fg-soft m-0 mt-5 flex list-none flex-col gap-2 p-0">
+            {highlights.map((h) => (
+              <li class="flex items-start gap-2">
+                <svg
+                  class="text-link mt-1 shrink-0"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12l5 5 9-10"></path>
+                </svg>
+                {h}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {specs.length > 0 && (
+        <section aria-labelledby="especificaciones-titulo">
+          <h2
+            id="especificaciones-titulo"
+            class="text-fg-strong mb-4 text-2xl font-bold tracking-tight"
+          >
+            Especificaciones
+          </h2>
+          <dl class="border-line m-0 divide-y divide-line border-y">
+            {specs.map(({ label, value }) => (
+              <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 py-3">
+                <dt class="text-fg-muted text-sm">{label}</dt>
+                <dd class="text-fg m-0 text-sm">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+    </div>
+  </main>
+</BaseLayout>

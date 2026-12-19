@@ -1,0 +1,25 @@
+{
+  "name": "[Prueba] Oferta",
+  "brand": "[Marca]",
+  "tag": "Oferta",
+  "featured": false,
+  "available": true,
+  "description": "[Producto de prueba para la página de producto: precio anterior tachado en dos de tres almacenamientos. Borrar en TIENDA-38.]",
+  "highlights": ["[Pantalla]", "[Procesador]", "[Cámara]"],
+  "prices": [
+    { "storage": "128 GB", "price": 549, "compareAtPrice": 649 },
+    { "storage": "256 GB", "price": 629, "compareAtPrice": 729 },
+    { "storage": "512 GB", "price": 779 }
+  ],
+  "colors": [
+    { "name": "Medianoche", "hex": "#1c2433" },
+    { "name": "Arena", "hex": "#d8c8ad" },
+    { "name": "Lavanda", "hex": "#b8a9d9" }
+  ],
+  "specs": {
+    "display": "[6,1 pulgadas]",
+    "chip": "[Procesador]",
+    "battery": "[Batería]"
+  },
+  "images": ["./iphone-16.avif"]
+}

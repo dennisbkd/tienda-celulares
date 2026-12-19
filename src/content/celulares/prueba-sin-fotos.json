@@ -1,0 +1,7 @@
+{
+  "name": "[Prueba] Sin fotos",
+  "brand": "[Marca]",
+  "available": true,
+  "description": "[Producto de prueba para la página de producto: sin fotos, sin colores, sin especificaciones y con un solo almacenamiento. Borrar en TIENDA-38.]",
+  "prices": [{ "storage": "128 GB", "price": 299 }]
+}

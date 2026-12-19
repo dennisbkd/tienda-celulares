@@ -10,7 +10,7 @@ export function fromPrice(product: Celular): number {
   return Math.min(...product.data.prices.map((p) => p.price));
 }
 
-/** URL de la página del producto (se crea en TIENDA-21). */
+/** URL de la página del producto (src/pages/celulares/[slug].astro, TIENDA-21). */
 export function productUrl(product: Celular): string {
   return `/celulares/${product.id}`;
 }
@@ -35,4 +35,27 @@ export async function getFeatured(): Promise<Celular | undefined> {
 export function compareAtFrom(product: Celular): number | undefined {
   const option = product.data.prices.find((p) => p.price === fromPrice(product));
   return option?.compareAtPrice;
+}
+
+/** Nombres visibles de cada especificación, en el orden en que se muestran. */
+const SPEC_LABELS: Record<keyof Celular['data']['specs'], string> = {
+  display: 'Pantalla',
+  chip: 'Procesador',
+  ram: 'Memoria RAM',
+  mainCamera: 'Cámara principal',
+  frontCamera: 'Cámara frontal',
+  battery: 'Batería',
+  os: 'Sistema operativo',
+  connectivity: 'Conectividad',
+  weight: 'Peso',
+  waterResistance: 'Resistencia al agua',
+};
+
+/** Filas de la ficha técnica: solo las especificaciones que el producto tiene completas. */
+export function specRows(product: Celular): { label: string; value: string }[] {
+  const specs = product.data.specs;
+  return (Object.keys(SPEC_LABELS) as (keyof typeof SPEC_LABELS)[]).flatMap((key) => {
+    const value = specs[key];
+    return value ? [{ label: SPEC_LABELS[key], value }] : [];
+  });
 }

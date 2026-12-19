@@ -30,6 +30,7 @@ src/
     layout/              Header, footer, menú lateral (.astro)
     ui/                  Piezas reutilizables: botones, tarjetas, etiquetas (.astro)
     islands/             Componentes React interactivos (.tsx), se usan con client:*
+    product/             Piezas de la página de producto: galería (.astro)
   config/site.ts         Nombre de la tienda, WhatsApp, moneda: un solo lugar
   content/celulares/     Un archivo por producto (colección de contenido)
   layouts/               Plantillas de página (BaseLayout.astro)
